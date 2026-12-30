@@ -62,6 +62,7 @@ for (const [command, expected] of [
   ["true && /usr/bin/git push origin main", /Lander-only/],
   ["git push origin 'topic:refs/heads/master'", /Lander-only/],
   ["git push --repo=origin 'HEAD:main'", /Lander-only/],
+  ["git push --repo origin 'HEAD:main'", /Lander-only/],
   ["git push --delete origin refs/heads/main", /Lander-only/],
   ["git push origin :master", /Lander-only/],
   ["git push origin --all", /Lander-only/],
@@ -73,6 +74,7 @@ for (const [command, expected] of [
   ["PSTACK_ALLOW_PROTECTED_PUSH=1; git push origin main", /Lander-only/],
   ["PSTACK_ALLOW_PROTECTED_PUSH=1 PSTACK_ALLOW_PROTECTED_PUSH=0 git push origin main", /Lander-only/],
   ["git push origin \"$SOME_REF\"", /cannot verify/],
+  ["git pu\\\nsh origin m\"ai\"n", /Lander-only/],
 ]) {
   test(`beforeTool blocks ${command}`, async () => {
     const ctx = { exec: () => assert.fail("explicit rejection needs no child process") };
@@ -104,7 +106,7 @@ test("beforeTool checks implicit and configured pushes against real Git state", 
     "git push --force-with-lease=refs/heads/topic:abc origin HEAD:refs/heads/topic",
     "git push --force-if-includes origin topic && test -f README.md",
     "git push -o 'flag --force' origin topic", "git push origin --tags",
-    "git push origin refs/tags/main",
+    "git push origin refs/tags/main", "git push origin tag master",
   ]) assert.equal(await check(command), undefined, command);
   await git("config", "push.default", "matching");
   assert.match((await check("git push")).block, /Lander-only/);
@@ -127,6 +129,9 @@ test("beforeTool refuses an unresolved implicit branch lookup", async () => {
   const output = (exitCode, timedOut = false) => ({ exitCode, timedOut, stdout: "" });
   assert.match((await beforeTool.run(event, { exec: async () => output(1, true) })).block, /cannot verify/);
   assert.match((await beforeTool.run(event, { exec: async () => output(1) })).block, /cannot verify/);
+  assert.match((await beforeTool.run(event, {
+    exec: async (_tool, args) => args.includes("remote.origin.push") ? output(2) : output(1),
+  })).block, /cannot verify/);
 });
 
 test("beforeCompact retains active state and bounded recent rows on soft and hard triggers", async t => {
@@ -165,6 +170,17 @@ test("beforeCompact tolerates absence, invalid state, symlinks, and fallback log
   assert.match((await beforeCompact.run({ trigger: "hard" }, ctx)).context, /decisions\.tsv.*\nlatest\tverification/);
 });
 
+test("beforeCompact keeps a root log but ignores oversized state and a truncated single row", async t => {
+  const { ctx } = await fixture(t);
+  await mkdir(join(ctx.repoDir, ".pstack"));
+  await writeFile(join(ctx.repoDir, ".pstack/active.json"), JSON.stringify({ goal: "x".repeat(5_000) }));
+  await writeFile(join(ctx.repoDir, ".pstack/decision.tsv"), "x".repeat(5_000));
+  await writeFile(join(ctx.repoDir, "decision.tsv"), "latest\troot log\n");
+  const result = await beforeCompact.run({ trigger: "soft" }, ctx);
+  assert.match(result.context, /from decision\.tsv.*\nlatest\troot log/);
+  assert.doesNotMatch(result.context, /Goal:|xxxx/);
+});
+
 test("stop nudges once for staged or unstaged tracked code and not for docs or untracked code", async t => {
   const { ctx, git, source } = await fixture(t);
   const event = { reason: "message_agent", attempt: 1, maxAttempts: 3 };
@@ -187,4 +203,12 @@ test("stop fails open when Git cannot report tracked paths", async () => {
   for (const status of [{ exitCode: 128 }, { exitCode: 0, timedOut: true }]) {
     assert.equal(await stop.run(event, { exec: async () => status }), undefined);
   }
+});
+
+test("a stop marker storage failure is left to Capy's documented fail-open policy", async t => {
+  const { ctx, root } = await fixture(t);
+  const pluginDataDir = join(root, "unusable");
+  await writeFile(pluginDataDir, "not a directory");
+  await assert.rejects(stop.run({ reason: "end_turn", attempt: 1, maxAttempts: 3 }, { ...ctx, pluginDataDir }),
+    { code: "ENOTDIR" });
 });

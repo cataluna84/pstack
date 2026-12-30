@@ -97,7 +97,12 @@ function pushOptions(args: string[]) {
     else if (arg === "--delete" || arg === "-d") remove = true;
   }
   remote ??= positional.shift();
-  return { remote, refspecs: positional, force, wide, tags, remove };
+  const refspecs: string[] = [];
+  for (let i = 0; i < positional.length; i++) {
+    refspecs.push(positional[i] === "tag" && positional[i + 1]
+      ? `refs/tags/${positional[++i]}` : positional[i]);
+  }
+  return { remote, refspecs, force, wide, tags, remove };
 }
 
 function destination(refspec: string) {
