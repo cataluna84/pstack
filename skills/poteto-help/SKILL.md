@@ -54,8 +54,8 @@ The default answer is `/poteto-mode`, which runs most of the others when its ste
 | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/sharpen`](../sharpen/SKILL.md) |
 | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/reframe`](../reframe/SKILL.md) |
 | Know how code works now, or where new code should live | [`/how`](../how/SKILL.md) |
-| Know why code is shaped this way, or where a number came from | Use [`$how`](../how/SKILL.md) with history, justifications, and the commands that produced the number. |
-| Understand a change or subsystem, explained plainly | [`$how`](../how/SKILL.md), then ask for a concrete example. |
+| Know why code is shaped this way, or where a number came from | [`$why`](../why/SKILL.md) |
+| Understand a change or subsystem, explained plainly | [`$teach`](../teach/SKILL.md) |
 | Catch up on their own recent work on a topic | [`/recall`](../recall/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`/ketchup`](../ketchup/SKILL.md) |
 | Catch up like `/ketchup`, in a short subtitled video of slides, with the waiting calls as text under it | [`/ketchup-video`](../ketchup-video/SKILL.md) |
@@ -64,11 +64,11 @@ The default answer is `/poteto-mode`, which runs most of the others when its ste
 | Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
 | Run parallel checks over slices, or race workers, as cloud agents | [`/swarm`](../swarm/SKILL.md) |
 | Have different models review a diff and try to break it | [`/interrogate`](../interrogate/SKILL.md) |
-| Fix a bug test-first when a cheap local test exists | [Bug fix playbook](../poteto-mode/playbooks/bug-fix.md) |
-| Apply TypeScript rules to `.ts` or `.tsx` work | [`$principle-type-system-discipline`](../principle-type-system-discipline/SKILL.md) and the repository's type rules. |
+| Fix a bug test-first when a cheap local test exists | [`$tdd`](../tdd/SKILL.md) |
+| Apply TypeScript rules to `.ts` or `.tsx` work | [`$typescript-best-practices`](../typescript-best-practices/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/no-comments`](../no-comments/SKILL.md) |
-| Cut boilerplate from prose | Follow the writing rules in [`$poteto-mode`](../poteto-mode/SKILL.md). |
-| Brief a reviewer clearly | [Opening a PR playbook](../poteto-mode/playbooks/opening-a-pr.md) |
+| Cut boilerplate from prose | [`$unslop`](../unslop/SKILL.md) |
+| Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`$technical-writing`](../technical-writing/SKILL.md) |
 | Hear the last reply again in plain words | [`/bro`](../bro/SKILL.md) |
 | Give agents a scripted way to drive the app and prove behavior | [`/create-verification-skill`](../create-verification-skill/SKILL.md) |
 | Bring a verification skill and its feature map back in line with the app | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
@@ -90,7 +90,7 @@ If a skill directory next to this one is missing from the table, read its frontm
 
 Close calls:
 
-- `$how` explains what the code does. Ask it to inspect history when you need the reasons.
+- `$how` explains what the code does. `$why` explains the reasons. `$teach` runs one or both and explains the result plainly.
 - `/arena` gives every worker the same brief and merges the best parts. `/swarm` splits work into slices or a race and returns one report.
 - `/interrogate` reviews the diff. `/blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
 - `/recall` rebuilds context across recent chats. `/ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.

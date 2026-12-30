@@ -20,7 +20,7 @@ The remaining triggers live only here:
 - Starting a worker → lead with `Read <path>/worker.md before anything else.` Give it the goal, task, scope, verification, and this skill. Use local paths only if the worker can read them; otherwise use pinned public links or supply the necessary instructions in the kickoff.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
-- Prose, your reply included → cut filler and use exact evidence. Use **unslop** or **technical-writing** if separately installed; otherwise do that edit directly.
+- Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → strip dead code, needless wrappers, and defensive branches without a real case. Before review → **no-comments**.
 - Shipping UI / IDE / CLI → drive the real artifact with the Capy adapter's verification tools or the project's harness.
 - A number you measured → **benchmark-checklist**.

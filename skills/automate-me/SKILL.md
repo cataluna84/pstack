@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
-This skill orchestrates three others: an inline mining pass (see step 1), Capy's skill format (authoring), and a plain-language edit. It sequences them. It doesn't replace them.
+Mine the evidence (step 1), write in Capy's skill format, and edit the draft with **unslop**.
 
 ## Flow
 
@@ -70,7 +70,7 @@ Follow [Capy's skill format](https://docs.capy.ai/skills). Use `.agents/skills/<
 
 ### 5. Iterate on prose
 
-Cut vague or repeated prose. Keep rules specific to the person.
+Apply **unslop** to cut vague or repeated prose. Keep rules specific to the person.
 
 Show the draft to the user and take feedback. Expect multiple iterations. Cut ruthlessly. A mode skill is not a manual.
 
@@ -97,4 +97,3 @@ Run a description-optimization loop only if the skill's trigger accuracy turns o
 
 - User wants a task-specific skill (not working conventions): author an ordinary skill, no mining required.
 - User wants to capture one narrow workflow (e.g. "how I write commit messages"). That's a regular skill, not a mode skill.
-
