@@ -101,7 +101,7 @@ def validate_skills():
         require("~/.cursor/rules" not in path.read_text(encoding="utf-8"), f"stale Cursor rules path: {path}")
     require((ROOT / "skills/no-comments/references/comment-sicko.md").read_bytes()
             == (ROOT / "agents/comment-sicko.md").read_bytes(), "Comment Sicko reference differs from upstream")
-    return len(skills)
+    return {folder.name for folder in skills}
 
 
 def package_inventory():
@@ -131,12 +131,18 @@ def main():
     if (ROOT / ".git").exists() and git("show-ref", "--verify", "--quiet", "refs/heads/upstream").returncode == 0:
         upstream = git("show", "upstream:LICENSE")
         require(upstream.returncode == 0 and upstream.stdout == license_bytes, "MIT LICENSE differs from upstream branch")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()
-    require(readme.count(DISCLOSURE) == 1, "README must include the exact Ambassador disclosure once")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    require(readme.splitlines().count(DISCLOSURE) == 1, "README must include the exact Ambassador disclosure once")
+    catalog = re.sub(r"<!--.*?-->|^(`{3,}|~{3,})[^\n]*\n.*?^\1[ \t]*$", "", readme, flags=re.MULTILINE | re.DOTALL)
+    linked_skills = set(re.findall(r"^\|[ \t]*\[`[$]([a-z0-9-]+)`\]\(skills/\1/SKILL\.md\)[ \t]*\|",
+                                 catalog, re.MULTILINE))
+    missing, stale = skills - linked_skills, linked_skills - skills
+    require(not missing, "README skill catalog is missing links for: " + ", ".join(sorted(missing)))
+    require(not stale, "README skill catalog links to unknown skills: " + ", ".join(sorted(stale)))
     for name, limit in (("AGENTS.md", 4000), ("CREW.md", 2500)):
         require((ROOT / "templates/captain" / name).stat().st_size <= limit, f"{name}: Captain template too large")
     print(f"PASS manifests: pstack {version} (skills only), pstack-capy-hooks {hooks_version}")
-    print(f"PASS skills: {skills} valid; no stale Cursor model-rule paths")
+    print(f"PASS skills: {len(skills)} valid; all linked in README; no stale Cursor model-rule paths")
     print(f"PASS package: {count} files, {size:,} bytes (<2,000 files, <20 MiB)")
     print("PASS: upstream MIT LICENSE, Ambassador disclosure, and Captain template budgets")
 
