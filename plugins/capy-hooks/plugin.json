@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "pstack-capy-hooks",
+  "version": "1.0.0",
+  "description": "Guard destructive Git commands, carry pstack run state across compaction, and nudge verification.",
+  "license": "MIT",
+  "extensions": {
+    "ai.capy": {
+      "displayName": "pstack Shift-Left Hooks",
+      "hooks": "./hooks.ts"
+    }
+  }
+}
