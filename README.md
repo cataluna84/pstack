@@ -4,6 +4,12 @@ Lauren Tan’s pstack, adapted for Capy. Start with a goal and a check. Delegate
 
 Disclosure: I'm a Capy Ambassador and get Capy Max free.
 
+## Walkthrough video
+
+[![Beginner to Advanced with pstack on Capy (6:53 walkthrough)](assets/walkthrough-thumbnail.jpg)](https://youtu.be/9KfsGBUwDbo)
+
+[Watch on YouTube (6:53, 1080p with live captions)](https://youtu.be/9KfsGBUwDbo) · [Download 1080p MP4 & SRT captions (Release v0.15.51-capy.1)](https://github.com/cataluna84/pstack/releases/tag/v0.15.51-capy.1)
+
 ## Install on Capy
 
 | Plugin | Install after publication | What it adds |
