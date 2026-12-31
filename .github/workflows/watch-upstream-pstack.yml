@@ -1,0 +1,87 @@
+name: Watch upstream pstack
+
+'on':
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      force_trigger:
+        description: Trigger Capy sync webhook even if upstream tree SHA matches
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch-upstream-pstack
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare public pstack trees
+        id: compare
+        shell: bash
+        run: |
+          scratch=$(mktemp -d "$RUNNER_TEMP/pstack-watch.XXXXXXXX")
+          trap 'rm -rf -- "$scratch"' EXIT
+          git clone --quiet --no-checkout --filter=blob:none --depth=1 --single-branch --branch main \
+            https://github.com/cursor/plugins.git "$scratch/source"
+          git clone --quiet --no-checkout --filter=blob:none --depth=1 --single-branch --branch upstream \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$scratch/mirror"
+
+          upstream_commit=$(git -C "$scratch/source" rev-parse HEAD)
+          upstream_tree=$(git -C "$scratch/source" ls-tree -d --object-only "$upstream_commit" -- pstack)
+          if [[ -z "$upstream_tree" ]]; then
+            echo "::error::Upstream main does not contain a pstack directory."
+            exit 1
+          fi
+          mirror_tree=$(git -C "$scratch/mirror" rev-parse 'refs/remotes/origin/upstream^{tree}')
+          changed=false
+          status=unchanged
+          if [[ "$upstream_tree" != "$mirror_tree" ]]; then
+            changed=true
+            status=changed
+          fi
+          printf 'upstream_commit=%s\nupstream_tree=%s\nmirror_tree=%s\nchanged=%s\n' \
+            "$upstream_commit" "$upstream_tree" "$mirror_tree" "$changed" >> "$GITHUB_OUTPUT"
+          printf '### pstack tree comparison: %s\n\n- Upstream commit: `%s`\n- Upstream `pstack/` tree: `%s`\n- Mirror `upstream` tree: `%s`\n' \
+            "$status" "$upstream_commit" "$upstream_tree" "$mirror_tree" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Notify Capy of a sync check
+        if: steps.compare.outputs.changed == 'true' || inputs.force_trigger == true
+        shell: bash
+        env:
+          CAPY_SYNC_WEBHOOK_URL: ${{ secrets.CAPY_SYNC_WEBHOOK_URL }}
+          UPSTREAM_COMMIT: ${{ steps.compare.outputs.upstream_commit }}
+          UPSTREAM_TREE: ${{ steps.compare.outputs.upstream_tree }}
+          MIRROR_TREE: ${{ steps.compare.outputs.mirror_tree }}
+          CHANGED: ${{ steps.compare.outputs.changed }}
+          FORCED: ${{ inputs.force_trigger && 'true' || 'false' }}
+        run: |
+          if [[ -z "$CAPY_SYNC_WEBHOOK_URL" ]]; then
+            notice='No webhook sent: add CAPY_SYNC_WEBHOOK_URL under Settings → Secrets and variables → Actions → Repository secrets.'
+            printf '::notice::%s\n' "$notice"
+            printf '\n%s\n' "$notice" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          payload=$(jq -nc \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg upstream_commit "$UPSTREAM_COMMIT" \
+            --arg upstream_tree "$UPSTREAM_TREE" \
+            --arg mirror_upstream_tree "$MIRROR_TREE" \
+            --argjson changed "$CHANGED" \
+            --argjson forced "$FORCED" \
+            --arg run_url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{event: "pstack_upstream_watch", $repository, $upstream_commit, $upstream_tree, $mirror_upstream_tree, $changed, $forced, $run_url}')
+          if ! http_status=$(curl --disable -fsS --proto '=https' --max-time 30 \
+            --output /dev/null --write-out '%{http_code}' --header 'Content-Type: application/json' \
+            --data-binary "$payload" --url "$CAPY_SYNC_WEBHOOK_URL" 2>/dev/null) ||
+            [[ "$http_status" != 2[0-9][0-9] ]]; then
+            printf '::error::Capy webhook delivery failed (HTTP status: %s).\n' "${http_status:-unavailable}"
+            exit 1
+          fi
+          printf '\nCapy webhook delivered (HTTP %s).\n' "$http_status" >> "$GITHUB_STEP_SUMMARY"
