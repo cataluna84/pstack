@@ -97,7 +97,7 @@ Close calls:
 - `/figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
 - `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
-For platform-specific commands or verification tools in an upstream guide, use the [Capy adapter](../../docs/harness/capy.md) rather than looking for a Cursor tool in Capy.
+For platform-specific commands or verification tools in an upstream guide, use the [Capy adapter](../../docs/harness/capy.md) rather than looking for a Grok Build tool in Capy.
 
 ## Playbooks and principles
 
