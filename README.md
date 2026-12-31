@@ -46,7 +46,7 @@ The boxes are roles in short-lived crew threads, not separate identities. Use re
 ## What is upstream?
 
 - `upstream` mirrors the public [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack) subtree verbatim. The skills, playbooks, and principles are Lauren Tan’s work, distributed under the original [MIT license](LICENSE).
-- `main` adds the Capy harness adapter, three starter skills (`design-principles`, `project-goals`, `empirical-research`), the standalone hooks, the Captain and Automation templates, and mirror checks. It adapts Cursor-specific calls where Capy uses a different primitive. See [MIRROR.md](MIRROR.md) for the split.
+- `main` adds the Capy harness adapter, three starter skills (`design-principles`, `project-goals`, `empirical-research`), the standalone hooks, the Captain and Automation templates, and mirror checks. It adapts Grok Build-specific calls where Capy uses a different tool or workflow. See [MIRROR.md](MIRROR.md) for the split.
 
 ## All 63 skills
 

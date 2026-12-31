@@ -98,7 +98,7 @@ def validate_skills():
             require(path.stat().st_size < 2048 and "Capy-edition addition" in text, f"{name}: starter label/size")
     require(set(STARTERS) <= {folder.name for folder in skills}, "missing a Capy starter skill")
     for path in (ROOT / "skills").rglob("*.md"):
-        require("~/.cursor/rules" not in path.read_text(encoding="utf-8"), f"stale Cursor rules path: {path}")
+        require("~/.cursor/rules" not in path.read_text(encoding="utf-8"), f"stale Grok Build rules path: {path}")
     require((ROOT / "skills/no-comments/references/comment-sicko.md").read_bytes()
             == (ROOT / "agents/comment-sicko.md").read_bytes(), "Comment Sicko reference differs from upstream")
     return {folder.name for folder in skills}
@@ -142,7 +142,7 @@ def main():
     for name, limit in (("AGENTS.md", 4000), ("CREW.md", 2500)):
         require((ROOT / "templates/captain" / name).stat().st_size <= limit, f"{name}: Captain template too large")
     print(f"PASS manifests: pstack {version} (skills only), pstack-capy-hooks {hooks_version}")
-    print(f"PASS skills: {len(skills)} valid; all linked in README; no stale Cursor model-rule paths")
+    print(f"PASS skills: {len(skills)} valid; all linked in README; no stale Grok Build model-rule paths")
     print(f"PASS package: {count} files, {size:,} bytes (<2,000 files, <20 MiB)")
     print("PASS: upstream MIT LICENSE, Ambassador disclosure, and Captain template budgets")
 
