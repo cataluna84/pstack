@@ -15,7 +15,7 @@ If the install link does not prefill, use **Settings → MCP & plugins → Add y
 
 > $poteto-mode Find what makes the CLI slow on the checked-in fixture. Stop at one measured bottleneck and a command I can rerun.
 
-[Capy adapter](docs/harness/capy.md) · [Captain quickstart](templates/captain/CAPY.md) · [Mirror policy](MIRROR.md) · [Sync log](SYNC-LOG.md)
+[Capy adapter](docs/harness/capy.md) · [Captain quickstart](templates/captain/CAPY.md) · [Mirror policy](MIRROR.md) · [Sync setup](templates/automations/sync-pstack.md) · [Sync log](SYNC-LOG.md)
 
 ## Two wings, one landing path
 
